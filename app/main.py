@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import agent, budget
@@ -72,6 +72,13 @@ def home() -> HTMLResponse:
 @app.get("/eval", include_in_schema=False)
 def eval_page() -> HTMLResponse:
     return page("eval.html")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots() -> PlainTextResponse:
+    # /mcp is the endpoint for AI apps (POST only), not a page: Google crawled it and reported
+    # "Blocked due to other 4xx issue" (Search Console, 29 Nov 2026).
+    return PlainTextResponse("User-agent: *\nDisallow: /mcp\n")
 
 
 @app.get("/health")
